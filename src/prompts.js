@@ -116,15 +116,53 @@ export function buildSeedHistory(side, level) {
 
 // De instructie staat in de user message — dichtbij de output, harder te negeren.
 // Bo en Rex krijgen een andere instructie zodat ze van nature anders reageren.
-export function wrapInput(draft, side) {
+// previousDraft wordt meegestuurd vanaf ronde 2 zodat de bot ziet wat er veranderd is.
+export function wrapInput(draft, side, previousDraft = '') {
   const instructie = side === 'left'
     ? `INSTRUCTIE: Citeer eerst één zin die STERK is en leg uit waarom. Noem daarna één zin die beter kan — zeg wat er mis mee is, schrijf NOOIT een verbeterde versie zelf. Eindig met één schrijfvraag. Max 80 woorden.`
     : `INSTRUCTIE: Citeer één specifieke zin of woord dat niet werkt. Leg uit waarom als schrijftechniek — schrijf NOOIT een verbeterde versie zelf. Eindig met één schrijfvraag. Max 70 woorden.`
 
-  return `${instructie}
+  const prevSection = previousDraft
+    ? `VORIGE VERSIE:\n${previousDraft}\n\n`
+    : ''
 
-TEKST:
-${draft}`
+  return `${instructie}\n\n${prevSection}TEKST:\n${draft}`
+}
+
+// Injects character level reminder into every chat user turn to prevent drift.
+export function buildChatUserMessage(input, side, state) {
+  const level = state[side === 'left' ? 'left' : 'right'].level
+  const chars = side === 'left' ? BO : REX
+  return `[KARAKTER: ${chars[level]} Reageer in maximaal 3 zinnen.]\n\n${input}`
+}
+
+// Neutral system prompt for assembly — no character, just mechanical editing.
+export function buildAssemblySystemPrompt() {
+  return [
+    `Je bent een tekstredacteur.`,
+    `Je taak: verwerk de besproken wijziging in een brief.`,
+    `Je verandert ALLEEN wat besproken is. De rest kopieer je letterlijk, woord voor woord.`,
+    `Geen uitleg, geen commentaar. Alleen de bijgewerkte volledige brief.`,
+    `Schrijf in het Nederlands.`,
+  ].join('\n')
+}
+
+// User prompt for assembly: full draft + conversation context.
+export function buildAssemblyUserPrompt(draft, initialResponse, chatHistory) {
+  const chatFormatted = chatHistory
+    .map(m => `${m.role === 'user' ? 'SCHRIJVER' : 'COACH'}: ${m.content}`)
+    .join('\n\n')
+
+  return [
+    `ORIGINELE BRIEF:`,
+    draft,
+    ``,
+    `GESPREK OVER DE BRIEF:`,
+    `COACH (eerste reactie): ${initialResponse}`,
+    chatFormatted,
+    ``,
+    `Verwerk de besproken wijziging. Output alleen de volledige bijgewerkte brief, niets anders.`,
+  ].join('\n')
 }
 
 export function buildReflectionPrompt() {

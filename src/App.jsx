@@ -8,14 +8,15 @@ import { EndScreen }         from './screens/EndScreen'
 
 // ── State shape ──────────────────────────────────────────────
 const init = {
-  screen:       'intro',
-  introAnswers: ['', '', ''],
-  introStep:    0,
-  left:         { level: 1, history: [] },
-  right:        { level: 1, history: [] },
-  chosenSides:  [],
-  currentDraft: '',
-  round:        0,
+  screen:        'intro',
+  introAnswers:  ['', '', ''],
+  introStep:     0,
+  left:          { level: 1, history: [] },
+  right:         { level: 1, history: [] },
+  chosenSides:   [],
+  currentDraft:  '',
+  previousDraft: '',
+  round:         0,
 }
 
 // ── Reducer ───────────────────────────────────────────────────
@@ -40,11 +41,12 @@ function reducer(state, action) {
       return { ...state, screen: action.screen }
 
     case 'FINISH': {
-      const { leftResponse, rightResponse } = action
+      const { leftResponse, rightResponse, leftChat = [], rightChat = [] } = action
       return {
         ...state,
-        left:  { ...state.left,  history: [...state.left.history,  { role: 'user', content: state.currentDraft }, { role: 'assistant', content: leftResponse  }] },
-        right: { ...state.right, history: [...state.right.history, { role: 'user', content: state.currentDraft }, { role: 'assistant', content: rightResponse }] },
+        previousDraft: state.currentDraft,
+        left:  { ...state.left,  history: [...state.left.history,  { role: 'user', content: state.currentDraft }, { role: 'assistant', content: leftResponse  }, ...leftChat  ] },
+        right: { ...state.right, history: [...state.right.history, { role: 'user', content: state.currentDraft }, { role: 'assistant', content: rightResponse }, ...rightChat ] },
         screen: 'end',
       }
     }
@@ -53,7 +55,7 @@ function reducer(state, action) {
       return { ...state, currentDraft: action.draft, screen: 'feedback' }
 
     case 'NEXT_ROUND': {
-      const { chosen, draft, leftResponse, rightResponse } = action
+      const { chosen, draft, leftResponse, rightResponse, leftChat = [], rightChat = [] } = action
       const newLeftLevel  = chosen === 'left'  ? Math.min(state.left.level  + CONFIG.leftIncrement,  CONFIG.maxLevel) : state.left.level
       const newRightLevel = chosen === 'right' ? Math.min(state.right.level + CONFIG.rightIncrement, CONFIG.maxLevel) : state.right.level
       const newRound      = state.round + 1
@@ -61,12 +63,14 @@ function reducer(state, action) {
 
       return {
         ...state,
-        currentDraft: draft,
+        previousDraft: state.currentDraft,
+        currentDraft:  draft,
         left: {
           level:   newLeftLevel,
           history: [...state.left.history,
             { role: 'user',      content: state.currentDraft },
             { role: 'assistant', content: leftResponse },
+            ...leftChat,
           ],
         },
         right: {
@@ -74,6 +78,7 @@ function reducer(state, action) {
           history: [...state.right.history,
             { role: 'user',      content: state.currentDraft },
             { role: 'assistant', content: rightResponse },
+            ...rightChat,
           ],
         },
         chosenSides: [...state.chosenSides, chosen],
