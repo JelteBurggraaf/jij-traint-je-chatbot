@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, Fragment } from 'react'
 import { streamBot, fetchBot } from '../api'
 import {
-  buildPrompt, buildSeedHistory, wrapInput,
-  buildChatUserMessage, buildAssemblySystemPrompt, buildAssemblyUserPrompt,
+  buildPrompt, buildChatPrompt, buildSeedHistory, wrapInput,
+  buildChatUserMessage, buildChatHistory,
+  buildAssemblySystemPrompt, buildAssemblyUserPrompt,
 } from '../prompts'
 import { CONFIG } from '../config'
 
@@ -171,22 +172,14 @@ export function FeedbackScreen({ state, dispatch }) {
     const newUserMsg = { role: 'user', content: input }
     ;(isBo ? setBoMessages : setRexMessages)(prev => [...prev, newUserMsg])
 
-    // Build full history for this chat turn
-    const sideState    = state[isBo ? 'left' : 'right']
-    const initialResp  = isBo ? boFinal.current : rexFinal.current
-    const history = [
-      ...sideState.history,
-      { role: 'user',      content: wrapInput(state.currentDraft, side, state.previousDraft) },
-      { role: 'assistant', content: initialResp },
-      ...msgs, // previous chat exchanges this round
-    ]
+    const initialResp = isBo ? boFinal.current : rexFinal.current
 
     let streaming = ''
     chatCtrl.current?.abort()
     chatCtrl.current = streamBot({
-      systemPrompt: buildPrompt(side, state),
-      history,
-      userInput:    buildChatUserMessage(input, side, state),
+      systemPrompt: buildChatPrompt(side, state),
+      history:      buildChatHistory(side, state, initialResp, msgs),
+      userInput:    buildChatUserMessage(input),
       maxTokens:    80,
       onChunk: c => {
         streaming += c
