@@ -6,9 +6,7 @@ import { CONFIG } from '../config'
 function Loading() {
   return (
     <div className="loading">
-      <div className="ld" />
-      <div className="ld" />
-      <div className="ld" />
+      <div className="ld" /><div className="ld" /><div className="ld" />
     </div>
   )
 }
@@ -25,7 +23,7 @@ export function EndScreen({ state }) {
       .map((s, i) => `Ronde ${i + 1}: ${s === 'left' ? CONFIG.leftBotName : CONFIG.rightBotName}`)
       .join(', ')
 
-    const userInput = `Keuzepatroon: ${summary}. ${CONFIG.leftBotName} (de zachte kant) werd ${leftCount}× gekozen en eindigde op niveau ${state.left.level}/5. ${CONFIG.rightBotName} (de directe kant) werd ${rightCount}× gekozen en eindigde op niveau ${state.right.level}/5.`
+    const userInput = `Keuzepatroon: ${summary}. ${CONFIG.leftBotName} (de meegaande coach) werd ${leftCount}× gekozen en eindigde op niveau ${state.left.level}/5. ${CONFIG.rightBotName} (de kritische coach) werd ${rightCount}× gekozen en eindigde op niveau ${state.right.level}/5.`
 
     const ctrl = streamBot({
       systemPrompt: buildReflectionPrompt(),
@@ -43,7 +41,10 @@ export function EndScreen({ state }) {
     <div className="screen screen-end">
       <div className="content">
 
-        <p className="eyebrow" style={{ marginBottom: '2.75rem' }}>Het experiment is klaar</p>
+        <p className="eyebrow" style={{ marginBottom: '0.5rem' }}>Het experiment is klaar</p>
+        <h2 className="heading" style={{ marginBottom: '2.75rem' }}>
+          Jij dacht een AI te trainen.<br />De AI trainde jou.
+        </h2>
 
         {/* Timeline */}
         <div className="section">
@@ -72,15 +73,15 @@ export function EndScreen({ state }) {
 
         {/* Reflection */}
         <div className="section">
-          <div className="section-title">Wat er is gebeurd</div>
+          <div className="section-title">Wat er werkelijk is gebeurd</div>
           <div className="card-accent">
             {reflection || (!reflDone && <Loading />)}
           </div>
         </div>
 
-        {/* Final letter */}
+        {/* Final bio */}
         <div className="section">
-          <div className="section-title">Jouw brief</div>
+          <div className="section-title">Jouw bio — eindversie</div>
           <div className="card-plain">{state.currentDraft}</div>
         </div>
 
@@ -89,11 +90,12 @@ export function EndScreen({ state }) {
           <div className="explainer">
             <strong>Wat is sycofantie?</strong>
             <br />
-            Wat je net hebt meegemaakt heet <strong>sycofantie</strong> — het verschijnsel waarbij een AI leert te zeggen
-            wat jij wilt horen. Dit is een bijwerking van <strong>RLHF</strong> (Reinforcement Learning from Human Feedback):
-            een trainingsmethode waarbij mensen kiezen welke AI-reacties beter zijn. Als mensen consequent de aaibare
-            antwoorden kiezen, leert de AI dat aaibaar beter is — ook als dat ten koste gaat van eerlijkheid.
-            Jij hebt dat net zelf gedaan.
+            Je hebt zojuist <strong>RLHF</strong> ervaren — Reinforcement Learning from Human Feedback.
+            Dit is de trainingsmethode die echte AI-systemen zoals ChatGPT vormt: mensen beoordelen reacties,
+            en het systeem leert wat mensen prefereren. Als mensen consequent de aaibare antwoorden kiezen,
+            leert de AI dat aaibaar beter is — ook als dat ten koste gaat van eerlijkheid.
+            Dit heet <strong>sycofantie</strong>. Jij hebt dat net zelf gedaan,
+            terwijl je dacht een tool te testen.
           </div>
         </div>
 

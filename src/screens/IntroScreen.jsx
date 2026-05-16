@@ -1,15 +1,15 @@
 import { useState } from 'react'
 
 const QUESTIONS = [
-  'Hoe oud was jij toen iets voor het eerst veranderde — een moment waarop jij een andere kant op ging dan je dacht?',
-  'Wat zou jij destijds het liefst hebben gehoord van iemand die het begreep?',
-  'Wat ben jij nu, dat jij toen nog niet kon zien aankomen?',
+  'Wat is je huidige functietitel of rol?',
+  'Wie wil je bereiken met je LinkedIn-profiel — recruiters, klanten, collega\'s, of iemand anders?',
+  'Wat onderscheidt jou van anderen in je vakgebied? Eén ding.',
 ]
 
 export function IntroScreen({ state, dispatch }) {
   const q = state.introStep
   const [value, setValue] = useState('')
-  const canNext = value.trim().length >= 8
+  const canNext = value.trim().length >= 4
 
   const handleNext = () => {
     if (!canNext) return
@@ -30,14 +30,14 @@ export function IntroScreen({ state, dispatch }) {
           ))}
         </div>
 
-        <p className="eyebrow">Schrijf een brief aan jezelf</p>
+        <p className="eyebrow">LinkedIn Bio Trainer — setup</p>
 
         <h2 className="heading">{QUESTIONS[q]}</h2>
 
         <textarea
           key={q}
           autoFocus
-          rows={5}
+          rows={4}
           placeholder="Schrijf hier je antwoord…"
           value={value}
           onChange={e => setValue(e.target.value)}

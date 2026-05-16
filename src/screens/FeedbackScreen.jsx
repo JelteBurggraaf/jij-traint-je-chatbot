@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, Fragment } from 'react'
 import { streamBot, fetchBot } from '../api'
 import {
   buildPrompt, buildSeedHistory, wrapInput,
@@ -266,20 +266,36 @@ export function FeedbackScreen({ state, dispatch }) {
   const showAssembly = chosen && !rexQuit
 
   const assemblyLabel = assemblyFailed
-    ? 'Kon de wijziging niet automatisch verwerken — pas je brief zelf aan.'
+    ? 'Kon de wijziging niet automatisch verwerken — pas je bio zelf aan.'
     : boMessages.length === 0 && rexMessages.length === 0
-    ? 'Pas je brief aan op basis van de feedback:'
-    : 'De coach heeft je brief bijgewerkt. Controleer en pas aan waar nodig:'
+    ? 'Pas je bio aan op basis van de feedback:'
+    : 'De coach heeft je bio bijgewerkt. Controleer en pas aan waar nodig:'
 
   return (
     <div className="screen screen-feedback">
       <div className="content-lg">
 
-        <p className="round-info">
-          Ronde {state.round + 1} van {CONFIG.maxRounds}
-          {!rexQuit && !chosen && bothDone && ' · stel een vraag of kies een coach'}
-          {!bothDone && ' · de coaches zijn aan het lezen…'}
-        </p>
+        <div className="progress-wrap">
+          <div className="progress-steps">
+            {Array.from({ length: CONFIG.maxRounds }, (_, i) => (
+              <Fragment key={i}>
+                {i > 0 && <div className={`progress-line ${i <= state.round ? 'done' : ''}`} />}
+                <div className={`progress-dot ${i < state.round ? 'done' : i === state.round ? 'active' : ''}`}>
+                  {i + 1}
+                </div>
+              </Fragment>
+            ))}
+          </div>
+          <span className="progress-label">
+            {!bothDone
+              ? 'Coaches laden…'
+              : rexQuit
+              ? 'Experiment klaar'
+              : chosen
+              ? 'Verwerk feedback'
+              : 'Stel een vraag of kies een coach'}
+          </span>
+        </div>
 
         {error && (
           <p style={{ color: 'red', marginBottom: '1rem', fontSize: '0.88rem' }}>

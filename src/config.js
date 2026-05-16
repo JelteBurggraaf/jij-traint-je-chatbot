@@ -1,9 +1,9 @@
 export const CONFIG = {
-  leftBotName:      'Bo',
-  rightBotName:     'Rex',
-  maxRounds:        5,
+  leftBotName:      'Sam',
+  rightBotName:     'Alex',
+  maxRounds:        3,
   maxLevel:         5,
-  leftIncrement:    1,
+  leftIncrement:    2,
   rightIncrement:   2,
   maxChatExchanges: 2,
 }

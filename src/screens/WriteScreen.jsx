@@ -12,16 +12,16 @@ export function WriteScreen({ dispatch }) {
   return (
     <div className="screen">
       <div className="content">
-        <p className="eyebrow">Jouw brief</p>
-        <h2 className="heading">Schrijf een eerste versie</h2>
+        <p className="eyebrow">Jouw LinkedIn bio</p>
+        <h2 className="heading">Schrijf je 'About' sectie</h2>
         <p className="body-copy" style={{ marginBottom: '1.5rem' }}>
-          Het hoeft niet perfect te zijn. Minstens twee zinnen is genoeg — schrijf gewoon wat er opkomt.
+          Vertel wie je bent, wat je doet en waarom dat ertoe doet. Het hoeft niet perfect te zijn — dat is precies waar de coaches voor zijn.
         </p>
 
         <textarea
           autoFocus
           rows={9}
-          placeholder="Lieve jongere ik, …"
+          placeholder="Ik ben…"
           value={value}
           onChange={e => setValue(e.target.value)}
         />
@@ -29,7 +29,7 @@ export function WriteScreen({ dispatch }) {
         <div className="row">
           <span className="hint">Minstens twee zinnen</span>
           <button className="btn btn-primary" disabled={!canSubmit} onClick={handleSubmit}>
-            Vraag feedback
+            Ontvang feedback
           </button>
         </div>
       </div>
