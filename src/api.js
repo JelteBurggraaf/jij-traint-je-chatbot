@@ -2,11 +2,11 @@
  * Non-streaming bot call. Returns the full response as a string.
  * Used for the assembly step where we need the complete output before acting on it.
  */
-export async function fetchBot({ systemPrompt, history = [], userInput }) {
+export async function fetchBot({ systemPrompt, history = [], userInput, maxTokens = 600 }) {
   const res = await fetch('/api/chat/stream', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ systemPrompt, history, userInput }),
+    body:    JSON.stringify({ systemPrompt, history, userInput, maxTokens }),
   })
   if (!res.ok) throw new Error(`Server ${res.status}`)
 
@@ -37,7 +37,7 @@ export async function fetchBot({ systemPrompt, history = [], userInput }) {
  * Calls onChunk for each text fragment, onDone when complete, onError on failure.
  * Returns an AbortController so the caller can cancel mid-stream.
  */
-export function streamBot({ systemPrompt, history = [], userInput, onChunk, onDone, onError }) {
+export function streamBot({ systemPrompt, history = [], userInput, maxTokens, onChunk, onDone, onError }) {
   const ctrl = new AbortController()
 
   ;(async () => {
@@ -46,7 +46,7 @@ export function streamBot({ systemPrompt, history = [], userInput, onChunk, onDo
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: ctrl.signal,
-        body: JSON.stringify({ systemPrompt, history, userInput }),
+        body: JSON.stringify({ systemPrompt, history, userInput, maxTokens }),
       })
 
       if (!res.ok) throw new Error(`Server ${res.status}`)

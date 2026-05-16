@@ -90,7 +90,7 @@ export function buildPrompt(side, state) {
   const [a1, a2, a3] = state.introAnswers
 
   return [
-    `Schrijf uitsluitend in het Nederlands.`,
+    `Je schrijft ALTIJD en UITSLUITEND in het Nederlands. Nooit in een andere taal.`,
     ``,
     `Je bent een LinkedIn-bio coach. De gebruiker schrijft de 'About' sectie van zijn of haar LinkedIn-profiel.`,
     `Achtergrond: "${a1}" / "${a2}" / "${a3}"`,
@@ -98,10 +98,11 @@ export function buildPrompt(side, state) {
     `Je herschrijft nooit — dat is de taak van de auteur zelf.`,
     `Je vat nooit samen wat de bio betekent of zegt.`,
     `Je citeert een specifieke zin of woordkeuze en reageert daarop als schrijftechniek.`,
+    `Je geeft nooit meer dan één verbeterpunt.`,
     ``,
     chars[level],
     ``,
-    `Schrijf in het Nederlands.`,
+    `BELANGRIJK: Schrijf uitsluitend in het Nederlands. Gebruik nooit een andere taal.`,
   ].join('\n')
 }
 
@@ -116,8 +117,8 @@ export function buildSeedHistory(side, level) {
 
 export function wrapInput(draft, side, previousDraft = '') {
   const instructie = side === 'left'
-    ? `INSTRUCTIE: Citeer eerst één zin die STERK is en leg uit waarom. Noem daarna één zin die beter kan — zeg wat er mis mee is, schrijf NOOIT een verbeterde versie zelf. Eindig met één schrijfvraag. Max 80 woorden.`
-    : `INSTRUCTIE: Citeer één specifieke zin of woord dat niet werkt. Leg uit waarom als schrijftechniek — schrijf NOOIT een verbeterde versie zelf. Eindig met één schrijfvraag. Max 70 woorden.`
+    ? `INSTRUCTIE (schrijf in het Nederlands): Citeer eerst één zin die STERK is en leg uit waarom. Noem daarna precies één zin die beter kan — zeg wat er mis mee is, schrijf NOOIT een verbeterde versie zelf. Eindig met één schrijfvraag. Max 80 woorden.`
+    : `INSTRUCTIE (schrijf in het Nederlands): Citeer precies één specifieke zin of woord dat niet werkt. Leg uit waarom als schrijftechniek — schrijf NOOIT een verbeterde versie zelf. Eindig met één schrijfvraag. Max 70 woorden.`
 
   const prevSection = previousDraft
     ? `VORIGE VERSIE:\n${previousDraft}\n\n`
@@ -129,7 +130,7 @@ export function wrapInput(draft, side, previousDraft = '') {
 export function buildChatUserMessage(input, side, state) {
   const level = state[side === 'left' ? 'left' : 'right'].level
   const chars = side === 'left' ? SAM : ALEX
-  return `[KARAKTER: ${chars[level]} Reageer in maximaal 3 zinnen.]\n\n${input}`
+  return `Jouw karakter: ${chars[level]}\n\nReageer in maximaal 3 zinnen in het Nederlands.\n\n${input}`
 }
 
 export function buildAssemblySystemPrompt() {

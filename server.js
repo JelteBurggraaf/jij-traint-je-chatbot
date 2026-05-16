@@ -7,13 +7,13 @@ const app  = express()
 const PORT = 3001
 
 const OLLAMA_URL   = process.env.OLLAMA_URL   || 'http://localhost:11434'
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:7b'
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'llama3'
 
 app.use(express.json({ limit: '10mb' }))
 
 // --- Streaming endpoint (SSE) ---
 app.post('/api/chat/stream', async (req, res) => {
-  const { systemPrompt, history = [], userInput } = req.body
+  const { systemPrompt, history = [], userInput, maxTokens } = req.body
 
   res.setHeader('Content-Type', 'text/event-stream')
   res.setHeader('Cache-Control', 'no-cache')
@@ -28,7 +28,13 @@ app.post('/api/chat/stream', async (req, res) => {
     const ollamaRes = await fetch(`${OLLAMA_URL}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: OLLAMA_MODEL, stream: true, system: systemPrompt || '', messages })
+      body: JSON.stringify({
+        model:   OLLAMA_MODEL,
+        stream:  true,
+        system:  systemPrompt || '',
+        messages,
+        options: { num_predict: maxTokens ?? 220 },
+      })
     })
 
     if (!ollamaRes.ok) throw new Error(`Ollama ${ollamaRes.status}`)

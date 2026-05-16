@@ -187,6 +187,7 @@ export function FeedbackScreen({ state, dispatch }) {
       systemPrompt: buildPrompt(side, state),
       history,
       userInput:    buildChatUserMessage(input, side, state),
+      maxTokens:    80,
       onChunk: c => {
         streaming += c
         ;(isBo ? setBoStreamText : setRexStreamText)(streaming)
